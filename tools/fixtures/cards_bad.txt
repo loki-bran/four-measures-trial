@@ -1,0 +1,18 @@
+CARD 1
+VISITOR: Apollo
+ASK: He wants your archers.
+YES: food 10
+NO: faith 10
+
+CARD 2
+VISITOR: Athena
+ASK: She asked for grain.
+YES: food 100
+NO: grain -10
+
+CARD 3
+VISITOR: Poseidon
+ASK: He wants your archers.
+YES: food 10, favor.Poseidon 10
+NO: faith -10
+OVERRIDE Poseidon: YES food 10 | NO faith -10

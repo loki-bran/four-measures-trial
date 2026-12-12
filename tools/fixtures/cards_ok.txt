@@ -1,0 +1,20 @@
+CARD 1
+VISITOR: Helios
+ASK: A black ship beached on your island and its crew slaughtered the cattle of the sun.
+YES: faith -10, favor.Helios -15
+NO: people -10, food -10, favor.Helios -25
+OVERRIDE Zeus: YES faith -20, favor.Helios -35 | NO people -10, food -15, favor.Helios -35
+OVERRIDE Hades: YES faith 5, favor.Helios -10 | NO people -5, food -10, favor.Helios -25
+
+CARD 2
+VISITOR: Apollo
+ASK: His sacred cattle are gone and he wants your archers to hunt the thieves.
+YES: food 10, favor.Apollo 15
+NO: food -10, people -10, favor.Apollo -20
+OVERRIDE Artemis: YES food 20, favor.Apollo 25 | NO food -10, people -10, favor.Apollo -30
+
+CARD 3
+VISITOR: Hermes
+ASK: He offers to carry your letters to the coast, for a cut.
+YES: money -100, faith 10
+NO: faith -5
