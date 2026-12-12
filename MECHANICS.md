@@ -1,98 +1,105 @@
-# Priest of the Four — v3 rules
+# Priest of the Four — rules v4
 
-Xenia's rulings 2026-12-05, with one change on 12-06: card points are honest
-(1pt = 1 percentage point) and the deck was re-written smaller to match. v3 itself changes two things from v2: the god's
-boon and curse are applied at the start of the reign instead of waiting for a trigger,
-and the season turns every two draws with one season card per turn of the year.
+Xenia's rulings 2026-12-05 and 2026-12-06, plus the two of 2026-12-12: the reign
+has no draw cap (the deck cycles until a wall), and Her Huntresses / Curse of
+Celibacy join Artemis's pool. Everything here matches `engine.js`; if a line and
+the code disagree, the code is the bug or the line is, and `node test_engine.js`
+is how the argument gets settled.
 
 ## The board
 - **People, Food, Faith** are percentage bars, each starting at **50%** before the god.
-- Any bar reaching **0% or 100%** ends the run, and each wall has its own ending line.
+- Any bar reaching **0% or 100%** ends the reign, and each wall has its own ending line.
+  There is no other ending: a reign is as long as it takes to hit a wall.
 - **Coin** is a purse, not a bar. Start at **500 coins**. An option you cannot afford is
-  disabled, and hitting 0 coins does not end the run by itself.
+  disabled, and hitting 0 coins does not end the reign by itself. If a card has no
+  affordable side at all, it passes unplayed and the log says the purse is empty.
 - **Card points:** **one printed point is one percentage point** (Xenia, 2026-12-06,
-  on Ella's suggestion: stay true to the pointing system, 1pt = 1pt). There is no
-  hidden multiplier. The deck was re-written the same night from 10/20/40/50 down to
-  **3/6/12/15**, because at the old sizes one draw moved half a bar and the reign ended
-  on draw 3. Boons and curses are unchanged: **10 percentage points** or 100 coins, so
-  a god's opening state now weighs up to three cards.
+  on Ella's suggestion). There is no hidden multiplier. The deck was re-written the
+  same night from 10/20/40/50 down to **3/6/12/15**.
 - **Relative changes:** a printed "-50%" on a meter means the meter is halved, not
   that fifty points come off it. Halving rounds down, so a 1% granary halved is empty.
   Relative cards ignore the scale; they are ratios, not points.
 - **The gold pulse** fires when a bar takes the deck's biggest single hit
   (`E.BIG_HIT` = 15).
-- **Run length:** **8 draws**. Seasons run two draws each, so a reign is one year:
-  spring (draws 1-2), summer (3-4), autumn (5-6), winter (7-8).
+- **Run length:** no cap. Cards come in packs of eight (one card per season window,
+  four normals), and when a pack runs out the board shuffles and deals the next one.
+  Seasons run two draws each and cycle: spring, spring, summer, summer, autumn,
+  autumn, winter, winter, spring again. At the authored dial a reign averages
+  **30.9 draws** (median 26) with random play; see the README for the dial table.
 
 ## The god
 A reign draws one god, then one boon and one curse from that god's pools. Four of
-each per god, from Xenia's design conversation; names and effect text are hers.
+each per god, from Xenia's design conversation; Artemis carries six curses (her four
+plus Her Huntresses and Curse of Celibacy, written by her 2026-12-12). Names and
+effect text are hers.
 
-| God | Boon pool | Curse pool |
-|---|---|---|
-| Zeus | King's Favor · Thunderous Wealth · Divine Authority · Stormbringer | Wrath of Olympus · Unstable Skies · Pride of the King · Divine Jealousy |
-| Hera | Blessing of Family · Sacred Union · Queen's Protection · Mother's Grace | Broken Vows · Jealous Queen · Barren Harvest of the Cradle · Family Feuds |
-| Poseidon | Bounty of the Sea · Merchant's Tide · Calm Waters · Earth's Guardian | Wrath of the Sea · Earthshaker · Drowned Trade · Unforgiving Tides |
-| Demeter | Golden Harvest · Fertile Earth · Mother's Blessing · Endless Spring | Winter's Grief · Withered Fields · Forgotten Harvest · Demeter's Mourning |
-| Athena | Wisdom of Athena · Strategic Mind · City's Guardian · Gift of Knowledge | Overthinking · Hubris · Unending War · Cold Logic |
-| Apollo | Oracle's Vision · Healing Light · Golden Music · Sun's Blessing | Plague of Apollo · Silence of the Muses · False Prophecy · Divine Disfavor |
-| Artemis | Hunter's Gift · Wild Abundance · Protector of the Young · Moonlit Hunt | Sacred Wrath · Empty Forests · Moonless Nights · Artemis' Anger |
-| Ares | Blood of Warriors · Conqueror's Spoils · Unbreakable Army · War Fever | Bloodlust · Endless Conflict · Hunger of War · Ares' Pride |
-| Aphrodite | Charm of Aphrodite · Love is in the Air · Golden Beauty · Heart's Desire | Unrequited Love · Jealous Hearts · Forbidden Desire · Vanity |
-| Hephaestus | Golden Forge · Master's Craft · Divine Engineering · Eternal Flame | Broken Anvil · Forge Accident · Smoldering Fields · The Lame Smith's Burden |
-| Hermes | Merchant's Blessing · Golden Tongue · Swift Messenger · Lucky Traveler | Sticky Fingers · Mischievous Messenger · Broken Roads · Trickster's Debt |
-| Dionysus | Festival of Plenty · Wine of the Gods · Divine Revelry · Joyful People | Madness of Dionysus · Endless Celebration · Drunken Treasury · Divine Frenzy |
-| Hades | Lord of Riches · Wealth Beneath the Earth · Keeper of Souls · The Miser's Protection | Debt to the Dead · Charon's Toll · Shadow of the Underworld · Stolen Souls |
+**Her Huntresses** opens People at 30%. **Curse of Celibacy** halves every Population
+gain (a +12 card gives +6).
 
-**Only traits with `fx` are drawn.** A trait whose effect needs something the board
-does not have yet (card themes, god relationships, a timer, a chance roll, a reroll,
-a preview) is marked `needs` and stays out of the draw until that system exists. The
-live split is printed by `node test_engine.js`: 26 of 52 boons and 16 of 52 curses
-today. Artemis currently has no live curse and the board says so by name.
+**A trait the engine can enforce carries `fx`; one it cannot carries `needs` and is
+never drawn.** Today 48 of 52 boons and 45 of 54 curses are live. The thirteen parked
+traits are listed in the README with the missing system named. Nothing parked is drawn
+and nothing drawn is inert.
 
-Effect order, once: the card's base number, then `gain` multipliers on rewards, then
-`loss` multipliers and `lossFlat` on losses (rounded down, and a loss never becomes a
-gain), then periodic `tick`s after the card lands on their own draw count.
+Effect order on a play, once:
+1. the card's base number (scaled by the dial);
+2. tagged multipliers on rewards, then on losses (a tag is on the card or on the
+   chosen option);
+3. tagged flat additions (a military solution grants faith, a marriage costs one);
+4. rolls that can cancel a loss (`preventLoss`) or the first tagged loss of a reign (`once`);
+5. one reversed decision, when a `reverseEvery` curse says so;
+6. the meter's own gain/loss multipliers and flat reductions, rounded down, and a loss
+   never becomes a gain;
+7. the card lands; then the coin tax, the per-draw rolls, the every-N-draw traits and
+   ticks, the condition (Demeter's Mourning below 25 People) and the trigger
+   (Charon's Toll: losing Population costs a coin).
 
-**"Every few rounds"** appears in several curses without a number. Where the engine
-enforces one, the interval is 3 draws, and that 3 is mine, not hers.
+**Numbers her text leaves open are mine and are named here:** "every few rounds" is 3
+draws; Stormbringer's chance is 30%; Trickster's Debt is 20%; Earthshaker rolls one in
+three each draw; Demeter's Mourning opens below 25 People; Madness of Dionysus reverses
+every tenth decision. Each is a constant in `engine.js`.
 
-**Resources.** This build keeps Faith/People/Food as 50-100 percentage bars and Money
-as a 500-coin purse. The design conversation asks for four 100-point resources,
-Money included as a bar. That is a different board, not a tweak, and it is not
-changed here without a ruling.
+**Resources.** This build keeps People/Food/Faith as 50-100 percentage bars and Money
+as a 500-coin purse (Xenia, 2026-12-12: "coins stay as purse. Don't rebuild it"). The
+design conversation asks for four 100-point resources with Money as a bar. That is a
+different board, not a tweak, and it is not changed here without a ruling.
 
 ## Cards
 - **Normal cards are god-neutral.** The god only changes the opening state.
 - Each normal card has two swipe options, left = refuse, right = accept. Both options
   print their full effect under the choice, before you swipe.
-- **Season cards** carry a season tag and are dealt only inside that season's two
-  draws: one season card per season per reign.
-- A paid rescue is an option with a negative coin delta. The player sees the price on
-  the button, so the trap is not hidden information.
+- **Season cards** carry a season tag and are dealt only inside that season's window in
+  each pack: one season card per season per pack.
+- **A card carries themes** (`tags`) and an option can carry its own (a side that sends
+  soldiers is `military`, a side that takes an orphan in is `peaceful`). The tag rules
+  in the boons and curses read them; the table is `TAGS.md`. Tags are content: the list
+  is mine, the decisions are Xenia's, and a wrong tag is one line to cross out.
+- The deal is seeded: the same seed draws the same reign.
 
 ## Endings
-Every run that ends prints a line for the meter and the wall it hit. The six lines live
-in `engine.js` (`ENDINGS`) and are stubs that name the state plainly; Xenia writes the
-real ones over them without changing any rule.
+Every reign that ends prints a line for the meter and the wall it hit. The six lines
+live in `engine.js` (`ENDINGS`) and are stubs that name the state plainly; Xenia writes
+the real ones over them without changing any rule.
 
 ## What this buys
 - The opening state is public and fixed, so the player can plan the first draw.
-- The normal deck can still be solved by attention: every delta is visible.
-- The threat has to come from a meter already sitting near a wall when a season card
-  lands on it, not from hidden normal-card math.
+- The normal deck can still be solved by attention: every delta is visible. The boon
+  and curse are the only hidden arithmetic, and both are printed on the board.
+- The threat comes from a meter sitting near a wall when any card lands, plus the
+  curses that pull it there; the deck is long enough that a bad run of cards matters.
+
 ## Reaction cards (2026-12-12)
 
-A card with a `when` gate is never dealt, so the eight draws are unchanged. Before
-each next draw the board asks whether a gate is open on the meters as they stand;
-if it is, that card comes next and the last planned card of the reign never shows.
-Each reaction fires once a reign and is remembered in `state.fired`.
+A card with a `when` gate is never dealt. Before each next draw the board asks whether
+a gate is open on the meters as they stand; if it is, that card comes next. Each
+reaction fires once a reign and is remembered in `state.fired`. It does not replace a
+planned card.
 
 The first one, `r01`, opens when Faith is 15 or below:
 
 - text: "The people are turning their backs on your god."
 - swipe left, "Pay 300 coins to win them back": Faith +50, purse -300. Greyed out when the purse is under 300.
-- swipe right, "Let them go": nothing moves.
+- swipe right, "Let them go": Faith -3 (Xenia's correction, 2026-12-12).
 
 `E.reactionFor(state, cards)` is a pure read of the state, and `E.gateOpen` takes
 `{bars: {faith: {lte: 15}}}` (or `gte`).

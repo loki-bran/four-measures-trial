@@ -93,7 +93,7 @@
     <div class="topline">
       <div class="chip" id="coin">500 coins</div>
       <div class="chip season" id="season">Spring</div>
-      <div class="chip" id="turn">Draw 1 of 8</div>
+      <div class="chip" id="turn">Draw 1</div>
     </div>
 
     <div class="meters">
@@ -122,8 +122,8 @@
     <div class="log" id="log">No move yet.</div>
   </div>
 </div>
-<script src="deck.js?v=12"></script>
-<script src="engine.js?v=13"></script>
+<script src="deck.js?v=13"></script>
+<script src="engine.js?v=14"></script>
 <script>
 (function(){
   const E = window.Engine;
@@ -131,26 +131,19 @@
   const BARS = ['people','food','faith'];
   const NAMES = { people:'People', food:'Food', faith:'Faith' };
   let state, deck, index, ended = false, dragging = null, busy = false;
+  const REACTIONS = DECK.filter(function (c) { return c.when; });
 
   function $(id){ return document.getElementById(id); }
   function pct(v){ return Math.max(0, Math.min(100, v)); }
   function fmt(n){ return (n > 0 ? '+' : '') + n; }
 
-  function addLine(add){
-    const bits = [];
-    BARS.forEach(function(b){
-      if (add[b]) bits.push(NAMES[b] + ' ' + fmt(add[b]) + '%');
-    });
-    if (add.coin) bits.push('Coins ' + fmt(add.coin));
-    return bits.join(', ');
+  // The reign has no draw cap: when a pack of eight runs out the board deals
+  // the next one, and only a bar at 0% or 100% ends the reign (Xenia, 12-12).
+  function nextCard(){
+    if (index >= deck.length) { deck = E.buildDeck(DECK); index = 0; }
+    return deck[index];
   }
 
-  // No numbers on the swipe: the meter names pulse instead. White for an
-  // ordinary change, gold when the bar itself takes the deck's biggest single
-  // hit (E.BIG_HIT; 40 at v3's scale, 12.5 at 1 point = 5%). The size is the
-  // real movement of the bar, so a halving counts by what it actually takes
-  // off, not by the card's "-50%". Xenia, 12-05; gold follows the same scale
-  // so the signal does not vanish when card points shrink.
   function wouldMove(opt){
     const next = E.clone(state);
     const d = E.rawDeltas(opt);
@@ -176,7 +169,6 @@
     $('coin').classList.remove('pulse');
   }
 
-  // Page 4 owns the ending. The board never prints it inline.
   function endNow(){
     const end = E.ending(state) || { title: 'The reign ends.', body: '' };
     try {
@@ -214,27 +206,23 @@
       const b = s.boon, c = s.curse;
       $('boon').textContent = b ? 'Boon: ' + b.name + '. ' + b.text : 'Boon: none drawn.';
       $('curse').textContent = c ? 'Curse: ' + c.name + '. ' + c.text
-                                 : 'Curse: none drawn (this god has no enforceable curse yet).';
+                                 : 'Curse: none drawn (this god has no live curse yet).';
     }
-    $('turn').textContent = ended ? 'Reign ended' : 'Draw ' + (s.draws + 1) + ' of ' + E.RUN;
+    $('turn').textContent = ended ? 'Reign ended' : 'Draw ' + (s.draws + 1);
     if (ended) {
       $('left').disabled = true; $('right').disabled = true;
       $('hint').classList.add('hidden');
     }
   }
 
-  function deal(){
-    const card = deck[index];
-    if (!card) return;
-    $('cardId').textContent = card.id.toUpperCase() + (card.season ? ' · ' + card.season : '');
+  function paint(card){
+    $('cardId').textContent = card.id.toUpperCase() + (card.season ? ' · ' + card.season : '') + (card.when ? ' · the city turns' : '');
     $('cardText').textContent = card.text;
     ['left','right'].forEach(function(side){
       const opt = card[side];
       $(side + 'Choice').textContent = opt.t || (side === 'left' ? 'Refuse' : 'Accept');
       $(side).disabled = !E.affordable(state, opt);
     });
-    $('left').disabled = !E.affordable(state, card.left);
-    $('right').disabled = !E.affordable(state, card.right);
     $('hint').classList.remove('hidden');
     const el = $('card');
     el.className = 'card';
@@ -242,26 +230,45 @@
     clearPulse();
   }
 
+  function deal(){
+    let guard = 0;
+    while (guard++ < 4) {
+      const card = nextCard();
+      if (!card) return;
+      if (!E.sidesFor(state, card).any) {
+        $('log').textContent = 'The purse is empty: ' + card.text + ' passes unplayed.';
+        index += 1;
+        continue;
+      }
+      paint(card);
+      return;
+    }
+  }
+
   function act(side){
     if (ended || busy) return;
-    busy = true;
-    const card = deck[index];
+    const card = nextCard();
     if (!card) return;
     const opt = card[side];
+    busy = true;
     pulseSide(opt);
+    const notesBefore = state.notes.length;
     const res = E.play(state, card, side);
     if (res.error) { $('log').textContent = res.error; busy = false; return; }
     state = res.state;
     const rx = E.reactionFor(state, REACTIONS);
     if (rx && deck.indexOf(rx) < 0) deck.splice(index + 1, 0, rx);
-    $('log').textContent = (opt.t || side) + ' → People ' + Math.round(state.bars.people) + '%, Food ' + Math.round(state.bars.food) + '%, Faith ' + Math.round(state.bars.faith) + '%, ' + state.coin + ' coins.';
+    const fresh = state.notes.slice(notesBefore);
+    $('log').textContent = (opt.t || side) + ' → People ' + Math.round(state.bars.people) +
+      '%, Food ' + Math.round(state.bars.food) + '%, Faith ' + Math.round(state.bars.faith) +
+      '%, ' + state.coin + ' coins.' + (fresh.length ? '\n' + fresh.join('\n') : '');
     const el = $('card');
     el.className = 'card ' + side;
     el.style.transform = '';
     index += 1;
     setTimeout(function(){
       busy = false;
-      if (state.over || state.draws >= E.RUN) {
+      if (state.over) {
         ended = true;
         render();
         endNow();
@@ -273,7 +280,6 @@
   }
 
   const GOD_IDS = E.GOD_IDS;
-  const REACTIONS = DECK.filter(function (c) { return c.when; });
   function begin(godId){
     state = E.fresh(godId);
     deck = E.buildDeck(DECK);
@@ -283,17 +289,18 @@
 
   const card = $('card');
   card.addEventListener('pointerdown', function(e){
-    if (ended || busy || !deck[index]) return;
+    if (ended || busy || !nextCard()) return;
     dragging = { x: e.clientX, dx: 0 };
     card.classList.add('dragging');
     card.setPointerCapture(e.pointerId);
   });
   card.addEventListener('pointermove', function(e){
     if (!dragging) return;
+    const current = nextCard();
     dragging.dx = e.clientX - dragging.x;
     card.style.transform = 'translateX(' + dragging.dx + 'px) rotate(' + (dragging.dx / 40) + 'deg)';
-    if (dragging.dx <= -40) pulseSide(deck[index] && deck[index].left || {});
-    else if (dragging.dx >= 40) pulseSide(deck[index] && deck[index].right || {});
+    if (dragging.dx <= -40) pulseSide(current && current.left || {});
+    else if (dragging.dx >= 40) pulseSide(current && current.right || {});
     else clearPulse();
   });
   function endDrag(){
@@ -310,11 +317,10 @@
   card.addEventListener('pointercancel', endDrag);
   card.addEventListener('pointerleave', endDrag);
 
-  // Hold or hover a side to see which measures it moves.
   function bindPreview(side){
     const el = $(side);
-    el.addEventListener('pointerenter', function(){ if (!ended && deck[index]) pulseSide(deck[index][side]); });
-    el.addEventListener('pointerdown', function(){ if (!ended && deck[index]) pulseSide(deck[index][side]); });
+    el.addEventListener('pointerenter', function(){ const c = nextCard(); if (!ended && c) pulseSide(c[side]); });
+    el.addEventListener('pointerdown', function(){ const c = nextCard(); if (!ended && c) pulseSide(c[side]); });
     el.addEventListener('pointerleave', function(){ clearPulse(); });
     el.addEventListener('click', function(){ act(side); });
   }

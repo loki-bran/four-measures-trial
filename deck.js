@@ -16,7 +16,10 @@ var DECK = [
     "people": -12,
     "faith": -6
    }
-  }
+  },
+  "tags": [
+   "harvest"
+  ]
  },
  {
   "id": "n02",
@@ -36,7 +39,10 @@ var DECK = [
     "people": -6
    },
    "coins": 200
-  }
+  },
+  "tags": [
+   "law"
+  ]
  },
  {
   "id": "n03",
@@ -47,7 +53,10 @@ var DECK = [
     "faith": 12,
     "people": 6,
     "food": -6
-   }
+   },
+   "tags": [
+    "peaceful"
+   ]
   },
   "right": {
    "t": "Turn them back at the gate",
@@ -56,7 +65,10 @@ var DECK = [
     "people": -6
    },
    "coins": 100
-  }
+  },
+  "tags": [
+   "morale"
+  ]
  },
  {
   "id": "n04",
@@ -67,7 +79,10 @@ var DECK = [
     "food": 12,
     "people": -6
    },
-   "coins": -200
+   "coins": -200,
+   "tags": [
+    "military"
+   ]
   },
   "right": {
    "t": "Pay the bandits' toll",
@@ -75,8 +90,14 @@ var DECK = [
     "food": 6,
     "faith": -6
    },
-   "coins": -100
-  }
+   "coins": -100,
+   "tags": [
+    "military_refusal"
+   ]
+  },
+  "tags": [
+   "trade"
+  ]
  },
  {
   "id": "n05",
@@ -94,7 +115,10 @@ var DECK = [
     "faith": 6
    },
    "coins": -200
-  }
+  },
+  "tags": [
+   "trade"
+  ]
  },
  {
   "id": "n06",
@@ -112,8 +136,14 @@ var DECK = [
    "fx": {
     "people": 12,
     "food": -6
-   }
-  }
+   },
+   "tags": [
+    "building"
+   ]
+  },
+  "tags": [
+   "flood"
+  ]
  },
  {
   "id": "n07",
@@ -132,7 +162,12 @@ var DECK = [
     "people": 6
    },
    "coins": 100
-  }
+  },
+  "tags": [
+   "children",
+   "family",
+   "birth"
+  ]
  },
  {
   "id": "n08",
@@ -142,7 +177,10 @@ var DECK = [
    "fx": {
     "faith": 12
    },
-   "coins": -200
+   "coins": -200,
+   "tags": [
+    "reckless"
+   ]
   },
   "right": {
    "t": "Cancel the year",
@@ -150,8 +188,14 @@ var DECK = [
     "faith": -12,
     "food": 6
    },
-   "coins": 100
-  }
+   "coins": 100,
+   "tags": [
+    "refusal"
+   ]
+  },
+  "tags": [
+   "festival"
+  ]
  },
  {
   "id": "n09",
@@ -170,7 +214,11 @@ var DECK = [
     "people": -12
    },
    "coins": 200
-  }
+  },
+  "tags": [
+   "plague",
+   "trade"
+  ]
  },
  {
   "id": "n10",
@@ -188,7 +236,10 @@ var DECK = [
     "faith": -6
    },
    "coins": 100
-  }
+  },
+  "tags": [
+   "building"
+  ]
  },
  {
   "id": "n11",
@@ -207,8 +258,14 @@ var DECK = [
     "faith": -6,
     "people": -6
    },
-   "coins": 100
-  }
+   "coins": 100,
+   "tags": [
+    "disrespect"
+   ]
+  },
+  "tags": [
+   "morale"
+  ]
  },
  {
   "id": "n12",
@@ -227,7 +284,11 @@ var DECK = [
     "faith": 6
    },
    "coins": -100
-  }
+  },
+  "tags": [
+   "trade",
+   "military"
+  ]
  },
  {
   "id": "n13",
@@ -246,7 +307,11 @@ var DECK = [
     "food": 12,
     "people": -6
    }
-  }
+  },
+  "tags": [
+   "harvest",
+   "festival"
+  ]
  },
  {
   "id": "n14",
@@ -266,7 +331,11 @@ var DECK = [
     "people": 6
    },
    "coins": 100
-  }
+  },
+  "tags": [
+   "law",
+   "morale"
+  ]
  },
  {
   "id": "n15",
@@ -277,15 +346,25 @@ var DECK = [
     "people": 12,
     "food": -6
    },
-   "coins": -100
+   "coins": -100,
+   "tags": [
+    "peaceful"
+   ]
   },
   "right": {
    "t": "Drive them out",
    "fx": {
     "people": -12,
     "food": 6
-   }
-  }
+   },
+   "tags": [
+    "innocent"
+   ]
+  },
+  "tags": [
+   "children",
+   "family"
+  ]
  },
  {
   "id": "n16",
@@ -295,7 +374,10 @@ var DECK = [
    "fx": {
     "faith": -6
    },
-   "coins": 200
+   "coins": 200,
+   "tags": [
+    "military"
+   ]
   },
   "right": {
    "t": "Refuse the blessing",
@@ -303,8 +385,15 @@ var DECK = [
     "faith": 6,
     "people": -6
    },
-   "coins": -200
-  }
+   "coins": -200,
+   "tags": [
+    "peaceful",
+    "military_refusal"
+   ]
+  },
+  "tags": [
+   "military"
+  ]
  },
  {
   "id": "n17",
@@ -314,7 +403,10 @@ var DECK = [
    "fx": {
     "people": 12
    },
-   "coins": -200
+   "coins": -200,
+   "tags": [
+    "building"
+   ]
   },
   "right": {
    "t": "Ration the water",
@@ -342,7 +434,11 @@ var DECK = [
     "people": 6
    },
    "coins": -200
-  }
+  },
+  "tags": [
+   "building",
+   "trade"
+  ]
  },
  {
   "id": "n19",
@@ -361,7 +457,11 @@ var DECK = [
     "people": -12
    },
    "coins": 200
-  }
+  },
+  "tags": [
+   "law",
+   "trade"
+  ]
  },
  {
   "id": "n20",
@@ -380,7 +480,11 @@ var DECK = [
     "people": -6
    },
    "coins": 100
-  }
+  },
+  "tags": [
+   "military",
+   "death"
+  ]
  },
  {
   "id": "n21",
@@ -398,7 +502,11 @@ var DECK = [
     "people": -6
    },
    "coins": 100
-  }
+  },
+  "tags": [
+   "fire",
+   "trade"
+  ]
  },
  {
   "id": "n22",
@@ -417,7 +525,11 @@ var DECK = [
     "faith": -6
    },
    "coins": 200
-  }
+  },
+  "tags": [
+   "law",
+   "military"
+  ]
  },
  {
   "id": "n23",
@@ -434,8 +546,14 @@ var DECK = [
    "fx": {
     "people": 6,
     "faith": -6
-   }
-  }
+   },
+   "tags": [
+    "disrespect"
+   ]
+  },
+  "tags": [
+   "morale"
+  ]
  },
  {
   "id": "n24",
@@ -453,8 +571,15 @@ var DECK = [
     "people": -6,
     "faith": -6
    },
-   "coins": 100
-  }
+   "coins": 100,
+   "tags": [
+    "refusal"
+   ]
+  },
+  "tags": [
+   "festival",
+   "military"
+  ]
  },
  {
   "id": "n25",
@@ -465,7 +590,10 @@ var DECK = [
     "people": 6,
     "faith": 6
    },
-   "coins": -100
+   "coins": -100,
+   "tags": [
+    "peaceful"
+   ]
   },
   "right": {
    "t": "Return him",
@@ -473,7 +601,10 @@ var DECK = [
     "people": -6
    },
    "coins": 200
-  }
+  },
+  "tags": [
+   "law"
+  ]
  },
  {
   "id": "n26",
@@ -491,8 +622,15 @@ var DECK = [
    "fx": {
     "food": -12
    },
-   "coins": 100
-  }
+   "coins": 100,
+   "tags": [
+    "ignore"
+   ]
+  },
+  "tags": [
+   "harvest",
+   "hunting"
+  ]
  },
  {
   "id": "n27",
@@ -510,7 +648,12 @@ var DECK = [
     "faith": 6,
     "people": -6
    }
-  }
+  },
+  "tags": [
+   "marriage",
+   "family",
+   "romance"
+  ]
  },
  {
   "id": "n28",
@@ -530,7 +673,12 @@ var DECK = [
     "people": -12
    },
    "coins": 200
-  }
+  },
+  "tags": [
+   "plague",
+   "trade",
+   "sea"
+  ]
  },
  {
   "id": "n29",
@@ -550,7 +698,10 @@ var DECK = [
     "people": -6
    },
    "coins": 100
-  }
+  },
+  "tags": [
+   "law"
+  ]
  },
  {
   "id": "n30",
@@ -570,7 +721,11 @@ var DECK = [
     "people": -6
    },
    "coins": 100
-  }
+  },
+  "tags": [
+   "morale",
+   "law"
+  ]
  },
  {
   "id": "n31",
@@ -590,7 +745,10 @@ var DECK = [
     "faith": 3,
     "people": -3
    }
-  }
+  },
+  "tags": [
+   "harvest"
+  ]
  },
  {
   "id": "n32",
@@ -610,7 +768,10 @@ var DECK = [
     "people": -6,
     "faith": 3
    }
-  }
+  },
+  "tags": [
+   "harvest"
+  ]
  },
  {
   "id": "n33",
@@ -630,7 +791,10 @@ var DECK = [
     "food": 6,
     "faith": -6
    }
-  }
+  },
+  "tags": [
+   "harvest"
+  ]
  },
  {
   "id": "n34",
@@ -643,7 +807,10 @@ var DECK = [
    },
    "mul": {
     "food": 0.5
-   }
+   },
+   "tags": [
+    "ignore"
+   ]
   },
   "right": {
    "t": "Say yes, buy grain",
@@ -651,30 +818,35 @@ var DECK = [
     "food": 15
    },
    "coins": -100
-  }
+  },
+  "tags": [
+   "harvest"
+  ]
  },
-{
- "id": "r01",
- "when": {
-  "bars": {
-   "faith": {
-    "lte": 15
+ {
+  "id": "r01",
+  "when": {
+   "bars": {
+    "faith": {
+     "lte": 15
+    }
+   }
+  },
+  "text": "The people are turning their backs on your god.",
+  "left": {
+   "t": "Pay 300 coins to win them back",
+   "fx": {
+    "faith": 50
+   },
+   "coins": -300
+  },
+  "right": {
+   "t": "Let them go",
+   "fx": {
+    "faith": -3
    }
   }
- },
- "text": "The people are turning their backs on your god.",
- "left": {
-  "t": "Pay 300 coins to win them back",
-  "fx": {
-   "faith": 50
-  },
-  "coins": -300
- },
- "right": {
-  "t": "Let them go",
-  "fx": {}
  }
-}
 ];
 // Xenia's dial (2026-12-12). The numbers written above are the authored pool
 // (deck.json), and they are what the cards print. This one constant multiplies

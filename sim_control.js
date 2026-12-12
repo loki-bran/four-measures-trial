@@ -1,24 +1,17 @@
-// Control: if random play wins 98.5%, a policy that always picks the WORST side
-// must still be able to lose. If it cannot, the deck cannot kill anyone.
-const E=require('./engine.js'); const DECK=require('./deck.json');
-function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;}}
-const N=400; const k=Number(process.argv[2]||1);
-function score(opt){const fx=opt.fx||{};let s=0;for(const b of ['people','food','faith'])s+=fx[b]||0;s+=Math.min(0,opt.coins||0)/50;return s;}
-for(const g of Object.keys(E.GODS)){
-  let w=0,stuck=0;
-  for(let s=1;s<=N;s++){
-    const rnd=mulberry32(s*7919);let st=E.fresh(g,rnd);
-    const deck=E.buildDeck(DECK.map(c=>{const o=JSON.parse(JSON.stringify(c));for(const sd of ['left','right'])if(o[sd].fx)for(const b in o[sd].fx)o[sd].fx[b]*=k;return o;}),rnd);
-    let played=0,i=0;
-    while(played<E.RUN&&!st.over&&i<deck.length){
-      const card=deck[i++];
-      const sides=['left','right'].filter(sd=>E.affordable(st,card[sd]));
-      if(!sides.length){stuck++;continue;}
-      sides.sort((a,b)=>score(card[a])-score(card[b]));   // worst first
-      st=E.play(st,card,sides[0]).state; played++;
-    }
-    const end=E.ending(st);
-    if(end&&end.title==='The four measures hold.')w++;
-  }
-  console.log('worst-policy k='+k, g.padEnd(9), 'wins', (100*w/N).toFixed(1)+'%', 'stuck', stuck);
+// Control: a policy that always picks the worst side must lose faster and die
+// at the low walls, or the deck cannot kill anyone and the choice is decoration.
+const E = require('./engine.js');
+const DECK = require('./deck.json');
+const L = require('./sim_lib.js');
+
+const N = 200, GODS = Object.keys(E.GODS), k = Number(process.argv[2] || 1);
+const deck = L.scaleDeck(DECK, k);
+console.log('k=' + k + ' | policy, 200 reigns per god');
+for (const policy of ['random', 'worst', 'best']) {
+  const rows = [];
+  for (const g of GODS) for (let s = 1; s <= N; s++) rows.push(L.runReign(g, s, policy, deck));
+  const m = L.summarize(rows);
+  console.log(('  ' + policy).padEnd(10) + ' mean ' + m.mean.toFixed(1) + ' draws, median ' + m.median +
+    ', by draw 12 ' + m.by[12] + '%, walls P/F/Fa ' + m.walls.people + '/' + m.walls.food + '/' + m.walls.faith +
+    ', 0-wall ' + m.at[0] + ' / 100-wall ' + m.at[100] + ', coin-locked ' + m.passed);
 }
