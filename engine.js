@@ -22,23 +22,84 @@
 
   // Xenia, 2026-12-05: the boon and the curse are applied at the start of the
   // reign, not on a later trigger. Poseidon starts you at 60% food and 400 coins.
+  // Thirteen gods (Xenia, 2026-12-12): the Twelve Olympians plus Hades, because
+  // he is one of the big three and he already shipped. Order is the canonical
+  // Twelve; Hades sits last, the god who keeps his own table and never visits.
+  //
+  // The nine below Zeus/Poseidon/Hades are DRAFT stubs, Xenia's to overwrite:
+  // names, text and numbers are mine until she replaces them, and each is
+  // opening state only, one add applied in fresh() like the original three.
+  // Ares' forward-only rule from the two-seat build has no target here yet
+  // (this deck has no curse cards to strengthen against), so he reads as an
+  // ordinary opening state until she says otherwise.
   const GODS = {
     zeus: {
-      id: 'zeus', name: 'Zeus', domain: 'Sky, oath, the city',
+      id: 'zeus', name: 'Zeus', domain: 'Sky, oath, the city', art: true,
       boon: { name: 'King\'s favor', text: 'Start: People +10%', add: { people: 10 } },
       curse: { name: 'Divine jealousy', text: 'Start: Faith -10%', add: { faith: -10 } }
     },
+    hera: {
+      id: 'hera', name: 'Hera', domain: 'Marriage, the household, the oath', art: true,
+      boon: { name: 'The hearth\'s claim', text: 'Start: People +10%', add: { people: 10 } },
+      curse: { name: 'The slight remembered', text: 'Start: Faith -10%', add: { faith: -10 } }
+    },
     poseidon: {
-      id: 'poseidon', name: 'Poseidon', domain: 'Sea, horses, the deep',
+      id: 'poseidon', name: 'Poseidon', domain: 'Sea, horses, the deep', art: true,
       boon: { name: 'Tide\'s bounty', text: 'Start: Food +10%', add: { food: 10 } },
       curse: { name: 'Salt tithe', text: 'Start: Coins -100', add: { coin: -100 } }
     },
+    demeter: {
+      id: 'demeter', name: 'Demeter', domain: 'Grain, harvest, the seasons', art: true,
+      boon: { name: 'First fruits', text: 'Start: Food +15%', add: { food: 15 } },
+      curse: { name: 'The barren year', text: 'Start: Faith -10%', add: { faith: -10 } }
+    },
+    athena: {
+      id: 'athena', name: 'Athena', domain: 'Wisdom, craft, the wall', art: true,
+      boon: { name: 'The clear plan', text: 'Start: Faith +10%', add: { faith: 10 } },
+      curse: { name: 'The price of counsel', text: 'Start: Coins -100', add: { coin: -100 } }
+    },
+    apollo: {
+      id: 'apollo', name: 'Apollo', domain: 'Light, music, the oracle', art: false,
+      boon: { name: 'The oracle\'s light', text: 'Start: Faith +15%', add: { faith: 15 } },
+      curse: { name: 'The plague arrow', text: 'Start: People -10%', add: { people: -10 } }
+    },
+    artemis: {
+      id: 'artemis', name: 'Artemis', domain: 'The hunt, the wild, the moon', art: false,
+      boon: { name: 'The kill in the wood', text: 'Start: Food +10%', add: { food: 10 } },
+      curse: { name: 'The wild\'s distance', text: 'Start: People -10%', add: { people: -10 } }
+    },
+    ares: {
+      id: 'ares', name: 'Ares', domain: 'War, the host, the blood price', art: false,
+      boon: { name: 'The war host', text: 'Start: People +15%', add: { people: 15 } },
+      curse: { name: 'The blood price', text: 'Start: Food -10%', add: { food: -10 } }
+    },
+    aphrodite: {
+      id: 'aphrodite', name: 'Aphrodite', domain: 'Beauty, desire, the city\'s love', art: false,
+      boon: { name: 'The city\'s love', text: 'Start: People +10%', add: { people: 10 } },
+      curse: { name: 'The wandering heart', text: 'Start: Faith -10%', add: { faith: -10 } }
+    },
+    hephaestus: {
+      id: 'hephaestus', name: 'Hephaestus', domain: 'Forge, fire, the made thing', art: true,
+      boon: { name: 'The forge', text: 'Start: Coins +200', add: { coin: 200 } },
+      curse: { name: 'The limp', text: 'Start: People -10%', add: { people: -10 } }
+    },
+    hermes: {
+      id: 'hermes', name: 'Hermes', domain: 'Roads, trade, the message', art: true,
+      boon: { name: 'The road', text: 'Start: Coins +150', add: { coin: 150 } },
+      curse: { name: 'The trickster\'s fee', text: 'Start: Faith -10%', add: { faith: -10 } }
+    },
+    dionysus: {
+      id: 'dionysus', name: 'Dionysus', domain: 'Wine, the vine, the revel', art: true,
+      boon: { name: 'The vine', text: 'Start: Food +10%', add: { food: 10 } },
+      curse: { name: 'The revel\'s cost', text: 'Start: People -10%', add: { people: -10 } }
+    },
     hades: {
-      id: 'hades', name: 'Hades', domain: 'Underworld, wealth, the dead',
+      id: 'hades', name: 'Hades', domain: 'Underworld, wealth, the dead', art: true,
       boon: { name: 'Quiet kingdom', text: 'Start: Faith +10%', add: { faith: 10 } },
       curse: { name: 'Grey harvest', text: 'Start: People -10%', add: { people: -10 } }
     }
   };
+  const GOD_IDS = Object.keys(GODS);
 
   function fresh(godId) {
     const god = GODS[godId] || GODS.zeus;
@@ -195,7 +256,7 @@
   }
 
   return {
-    BARS: BARS, START: START, COIN0: COIN0, RUN: RUN, GODS: GODS,
+    BARS: BARS, START: START, COIN0: COIN0, RUN: RUN, GODS: GODS, GOD_IDS: GOD_IDS,
     CARD_SCALE: CARD_SCALE, BIG_HIT: BIG_HIT,
     fresh: fresh, clone: clone, affordable: affordable, rawDeltas: rawDeltas, applyMul: applyMul,
     dead: dead, play: play, ending: ending, ENDINGS: ENDINGS,

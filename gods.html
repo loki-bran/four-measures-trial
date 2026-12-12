@@ -16,11 +16,22 @@
 
   /* One box, three photos cycling inside it. The names live on the art. */
   .frame { position:relative; width:min(76vw,380px); aspect-ratio:1/1; margin:0 auto; }
-  .frame img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+  .frame img, .frame .tile { position:absolute; inset:0; width:100%; height:100%;
                border-radius:16px; border:1px solid rgba(212,168,67,.25);
                opacity:0; transition:opacity .09s linear, transform .25s ease; }
-  .frame img.on { opacity:.6; }
-  .frame img.won { opacity:1; transform:scale(1.02);
+  .frame img { object-fit:cover; }
+  /* A god with no art yet gets its name in place of the photo: no borrowed
+     face, no invented image. Dropping img/<id>.jpg and flipping art:true in
+     engine.js retires the tile. */
+  .frame .tile { display:flex; flex-direction:column; align-items:center; justify-content:center;
+                 gap:10px; background:radial-gradient(circle at 50% 30%, #232a3c 0%, #141924 70%);
+                 padding:18px; text-align:center; }
+  .frame .tile .tname { font-family:Georgia,serif; color:#f4dfad; letter-spacing:.10em;
+                        text-transform:uppercase; font-size:clamp(20px,5.2vw,30px); }
+  .frame .tile .tdom { color:#8b96ab; font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; line-height:1.5; }
+  .frame .tile .tpend { color:rgba(212,168,67,.75); font-size:9.5px; letter-spacing:.26em; text-transform:uppercase; }
+  .frame img.on, .frame .tile.on { opacity:.6; }
+  .frame img.won, .frame .tile.won { opacity:1; transform:scale(1.02);
                    border-color:#d4a843;
                    box-shadow:0 0 0 1px rgba(212,168,67,.55), 0 0 40px rgba(212,168,67,.3), 0 18px 48px rgba(0,0,0,.55); }
 
@@ -44,11 +55,7 @@
   </div>
 
   <section id="chooser">
-    <div class="frame" id="frame">
-      <img data-god="zeus" src="img/zeus.jpg?v=2" alt="A god of the sky">
-      <img data-god="poseidon" src="img/poseidon.jpg?v=2" alt="A god of the sea">
-      <img data-god="hades" src="img/hades.jpg?v=2" alt="A god of the underworld">
-    </div>
+    <div class="frame" id="frame"></div>
 
     <p class="line" id="line">Press the button when you are ready.</p>
     <div class="startbar">
@@ -56,24 +63,45 @@
     </div>
   </section>
 </div>
-<script src="engine.js?v=12"></script>
+<script src="engine.js?v=13"></script>
 <script>
 (function(){
-  const GOD_IDS = ['zeus','poseidon','hades'];
-  const frames = Array.prototype.slice.call(document.querySelectorAll('.frame img'));
+  const E = window.Engine;
+  const GOD_IDS = E.GOD_IDS;
+  const frame = document.getElementById('frame');
 
   function $(id){ return document.getElementById(id); }
+
+  // Every god in engine.js gets a face here. Three carry their ChatGPT art;
+  // ten are name tiles until their image lands.
+  const faces = GOD_IDS.map(function(id){
+    const g = E.GODS[id];
+    let el;
+    if (g.art) {
+      el = document.createElement('img');
+      el.src = 'img/' + id + '.jpg?v=3';
+      el.alt = 'A god of ' + g.domain;
+      el.addEventListener('error', function(){
+        el.alt = el.alt + ' (image missing)';
+        el.style.background = '#1e2431';
+      });
+    } else {
+      el = document.createElement('div');
+      el.className = 'tile';
+      const n = document.createElement('div'); n.className = 'tname'; n.textContent = g.name;
+      const d = document.createElement('div'); d.className = 'tdom'; d.textContent = g.domain;
+      const p = document.createElement('div'); p.className = 'tpend'; p.textContent = 'art pending';
+      el.appendChild(n); el.appendChild(d); el.appendChild(p);
+    }
+    el.setAttribute('data-god', id);
+    frame.appendChild(el);
+    return el;
+  });
+
   function pickGod(){ return GOD_IDS[Math.floor(Math.random()*GOD_IDS.length)]; }
 
   const forced = new URLSearchParams(location.search).get('god');
   const want = GOD_IDS.indexOf(forced) >= 0 ? forced : null;
-
-  frames.forEach(function(img){
-    img.addEventListener('error', function(){
-      img.alt = img.alt + ' (image missing)';
-      img.style.background = '#1e2431';
-    });
-  });
 
   // The carousel stands still until the player calls the gods. Then it turns for
   // ten seconds, stops, and the same button becomes Begin your priesthood.
@@ -81,20 +109,21 @@
   const go = $('go');
   let i = 0, drawn = null, spinning = false;
 
-  frames[0].classList.add('on');   // stagnant: one photo stands in the frame
+  faces.forEach(function(el){ el.classList.remove('on', 'won'); });
+  faces[0].classList.add('on');   // stagnant: one face stands in the frame
 
   function settle(){
     spinning = false;
-    frames.forEach(function(img){
-      img.classList.remove('on');
-      img.classList.toggle('won', img.getAttribute('data-god') === drawn);
+    faces.forEach(function(el){
+      el.classList.remove('on');
+      el.classList.toggle('won', el.getAttribute('data-god') === drawn);
     });
-    const god = window.Engine && window.Engine.GODS[drawn];
+    const god = E.GODS[drawn];
     $('line').textContent = 'You are the priest/priestess of ' + (god ? god.name : drawn) + '.';
     go.disabled = false;
     go.removeAttribute('aria-busy');
     go.textContent = 'Begin your priesthood';
-    go.onclick = function(){ location.href = 'game.html?god=' + drawn + '&v=14'; };
+    go.onclick = function(){ location.href = 'game.html?god=' + drawn + '&v=15'; };
   }
 
   function callGods(){
@@ -105,8 +134,8 @@
     go.setAttribute('aria-busy', 'true');
     $('line').innerHTML = 'The thread is turning...<span class="fate">The fates are weaving your destiny.</span>';
     const timer = setInterval(function(){
-      frames.forEach(function(img){ img.classList.remove('on'); });
-      frames[i % frames.length].classList.add('on');
+      faces.forEach(function(el){ el.classList.remove('on'); });
+      faces[i % faces.length].classList.add('on');
       i += 1;
     }, 110);
     setTimeout(function(){ clearInterval(timer); settle(); }, SPIN_MS);

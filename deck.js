@@ -654,5 +654,27 @@ var DECK = [
   }
  }
 ];
+// Xenia's dial (2026-12-12). The numbers written above are the authored pool
+// (deck.json), and they are what the cards print. This one constant multiplies
+// every percentage point on every card, so changing it changes both what a card
+// prints and what its bars move: 1pt = 1pt stays true at any scale.
+// Measured, 400 reigns per god, random policy: 1x 98.5% survive the year,
+// 2x 48.5%, 3x 12.4%. At 1x nothing kills; at 2x a policy that always picks the
+// worst side wins 8-39%, the first setting where the choice matters.
+// Coin costs are NOT scaled (they are a purse gate, not a bar, and the ruler
+// above was measured without them). "mul" ratios are not scaled either.
+var DECK_SCALE = 1;
+
+DECK = DECK.map(function (c) {
+  const o = JSON.parse(JSON.stringify(c));
+  const k = DECK_SCALE;
+  ['left', 'right'].forEach(function (side) {
+    if (o[side] && o[side].fx) {
+      Object.keys(o[side].fx).forEach(function (b) { o[side].fx[b] = o[side].fx[b] * k; });
+    }
+  });
+  return o;
+});
+
 if (typeof window !== "undefined") window.DECK = DECK;
 if (typeof module !== "undefined") module.exports = DECK;

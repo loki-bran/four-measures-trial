@@ -57,6 +57,12 @@
   .swipes { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
   .swipe { background:none; border:0; padding:0; text-align:left; color:var(--ink); font:inherit; cursor:pointer; display:flex; flex-direction:column; gap:8px; }
   .swipe .dir { font-size:clamp(19px,3.9vw,24px); letter-spacing:.12em; text-transform:uppercase; color:#f4dfad; font-weight:600; }
+  /* A god with no art yet shows its name in the seal's space instead of a
+     missing image. Flip art:true in engine.js when the file lands. */
+  .seal-text { display:flex; align-items:center; justify-content:center;
+               border:1px solid rgba(212,168,67,.45); border-radius:10px;
+               background:#1a2030; color:#f4dfad; font-family:Georgia,serif;
+               font-size:11px; letter-spacing:.06em; text-align:center; line-height:1.25; padding:4px; }
   .swipe .choice { font-size:clamp(15px,2.9vw,17px); font-family:Georgia,serif; color:#cfd6e2; line-height:1.3; }
   .swipe.right-swipe { align-items:flex-end; text-align:right; }
   .swipe:hover .choice { color:#ffe9b8; }
@@ -71,7 +77,8 @@
   <div class="board" id="board">
     <div class="templehead">
       <div class="templebody">
-        <img class="seal" id="seal" src="img/zeus.jpg?v=2" alt="The temple's god">
+        <img class="seal" id="seal" src="img/zeus.jpg?v=3" alt="The temple's god">
+        <div class="seal seal-text hidden" id="sealName">—</div>
         <div class="templetext">
           <h1 id="templeName">Temple of —</h1>
           <div class="deityfx">
@@ -115,8 +122,8 @@
     <div class="log" id="log">No move yet.</div>
   </div>
 </div>
-<script src="deck.js?v=11"></script>
-<script src="engine.js?v=12"></script>
+<script src="deck.js?v=12"></script>
+<script src="engine.js?v=13"></script>
 <script>
 (function(){
   const E = window.Engine;
@@ -189,8 +196,21 @@
     const god = E.GODS[s.god];
     if (god) {
       $('templeName').textContent = 'Temple of ' + god.name;
-      $('seal').src = 'img/' + god.id + '.jpg?v=2';
-      $('seal').alt = 'The temple of ' + god.name;
+      const seal = $('seal'), namePlate = $('sealName');
+      namePlate.textContent = god.name;
+      if (god.art) {
+        seal.classList.remove('hidden');
+        namePlate.classList.add('hidden');
+        seal.src = 'img/' + god.id + '.jpg?v=3';
+        seal.alt = 'The temple of ' + god.name;
+        seal.onerror = function(){
+          seal.classList.add('hidden');
+          namePlate.classList.remove('hidden');
+        };
+      } else {
+        seal.classList.add('hidden');
+        namePlate.classList.remove('hidden');
+      }
       $('boon').textContent = 'Boon: ' + god.boon.name + ' (' + addLine(god.boon.add) + ')';
       $('curse').textContent = 'Curse: ' + god.curse.name + ' (' + addLine(god.curse.add) + ')';
     }
@@ -248,7 +268,7 @@
     }, 200);
   }
 
-  const GOD_IDS = ['zeus','poseidon','hades'];
+  const GOD_IDS = E.GOD_IDS;
   function begin(godId){
     state = E.fresh(godId);
     deck = E.buildDeck(DECK);

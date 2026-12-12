@@ -27,14 +27,40 @@ and the season turns every two draws with one season card per turn of the year.
 ## The god
 The boon and the curse land on the opening state, before the first card:
 
+Thirteen gods draw for the seat (Xenia, 2026-12-12): the Twelve Olympians plus
+Hades, who is one of the big three and already shipped. The first three rows are
+shipped and ruled; **the other ten are draft stubs, mine until Xenia overwrites them**,
+numbers included.
+
 | God | Boon (start) | Curse (start) |
 |---|---|---|
 | Zeus | People +10% | Faith -10% |
+| Hera *(draft)* | People +10% | Faith -10% |
 | Poseidon | Food +10% | Coins -100 |
+| Demeter *(draft)* | Food +15% | Faith -10% |
+| Athena *(draft)* | Faith +10% | Coins -100 |
+| Apollo *(draft)* | Faith +15% | People -10% |
+| Artemis *(draft)* | Food +10% | People -10% |
+| Ares *(draft)* | People +15% | Food -10% |
+| Aphrodite *(draft)* | People +10% | Faith -10% |
+| Hephaestus *(draft)* | Coins +200 | People -10% |
+| Hermes *(draft)* | Coins +150 | Faith -10% |
+| Dionysus *(draft)* | Food +10% | People -10% |
 | Hades | Faith +10% | People -10% |
 
 So Poseidon opens at 60% food and 400 coins. The table prints the same two lines on
 the god card, and the bars show the modified start before the first draw.
+`node test_engine.js` prints all thirteen openings; the table above is that output.
+
+**Ares open question.** In the two-seat build, an Ares yes strengthens you against
+curses that come after it, never before. This deck has one curse per reign, applied
+at the start, so there is nothing for a forward-only rule to act on. He reads as an
+ordinary opening state here until Xenia rules otherwise.
+
+The twelve gods also inherit the deck's weight, which is a separate dial from the
+card count: see `DECK_SCALE` in `deck.js` and the table in `README.md`. At 1x, a
+random priest finishes the year 98.5% of the time, so thirteen gods of opening states
+change who you start as but not whether you can lose.
 
 ## Cards
 - **Normal cards are god-neutral.** The god only changes the opening state.

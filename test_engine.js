@@ -101,3 +101,35 @@ assert(halvedFrom(1).over === true, 'a 1% granary halved is empty');
 assert(halvedFrom(60).over === false, 'a 60% granary halved survives');
 console.log('ZERO CHECKS PASS');
 
+// Thirteen gods (Xenia, 2026-12-12): the Twelve plus Hades. Each one needs a
+// name, a domain for its card, one boon and one curse, and an opening state that
+// is not already dead. art:false means the carousel prints a name tile.
+assert(E.GOD_IDS.length === 13, 'thirteen gods, got ' + E.GOD_IDS.length);
+assert(E.GOD_IDS.join(',') === Object.keys(E.GODS).join(','), 'GOD_IDS matches GODS keys');
+const BARS3 = ['people', 'food', 'faith'];
+E.GOD_IDS.forEach(function (id) {
+  const g = E.GODS[id];
+  assert(g && g.id === id, 'god id matches its key: ' + id);
+  assert(g.name && g.domain, 'name and domain: ' + id);
+  assert(typeof g.art === 'boolean', 'art flag is a boolean: ' + id);
+  [['boon', g.boon], ['curse', g.curse]].forEach(function (pair) {
+    const kind = pair[0], b = pair[1];
+    assert(b && b.name && b.text, id + ' ' + kind + ' has name and text');
+    const keys = Object.keys(b.add || {});
+    assert(keys.length > 0, id + ' ' + kind + ' moves something');
+    keys.forEach(function (k) {
+      assert(BARS3.indexOf(k) >= 0 || k === 'coin', id + ' ' + kind + ' targets a real meter: ' + k);
+      assert(typeof b.add[k] === 'number' && b.add[k] !== 0, id + ' ' + kind + ' ' + k + ' is a nonzero number');
+    });
+  });
+  assert(!E.dead(E.fresh(id)), id + ' does not open on a wall: ' + JSON.stringify(E.fresh(id).bars));
+  assert(E.fresh(id).coin >= 0, id + ' does not open in debt: ' + E.fresh(id).coin);
+});
+console.log('THIRTEEN GOD CHECKS PASS');
+
+// The opening table, printed so the numbers above have a page.
+E.GOD_IDS.forEach(function (id) {
+  const st = E.fresh(id), g = E.GODS[id];
+  console.log('  ' + g.name.padEnd(11) + ' P ' + st.bars.people + '  F ' + st.bars.food + '  Fa ' + st.bars.faith +
+              '  coin ' + st.coin + '  | ' + g.boon.name + ' / ' + g.curse.name + (g.art ? '' : '  [art pending]'));
+});
