@@ -72,8 +72,8 @@
 
   function $(id){ return document.getElementById(id); }
 
-  // Every god in engine.js gets a face here. Three carry their ChatGPT art;
-  // ten are name tiles until their image lands.
+  // Every god in engine.js gets a face here. A god with art:true loads
+  // img/<id>.jpg; the rest are name tiles until their image lands.
   const faces = GOD_IDS.map(function(id){
     const g = E.GODS[id];
     let el;

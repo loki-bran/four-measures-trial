@@ -211,8 +211,10 @@
         seal.classList.add('hidden');
         namePlate.classList.remove('hidden');
       }
-      $('boon').textContent = 'Boon: ' + god.boon.name + ' (' + addLine(god.boon.add) + ')';
-      $('curse').textContent = 'Curse: ' + god.curse.name + ' (' + addLine(god.curse.add) + ')';
+      const b = s.boon, c = s.curse;
+      $('boon').textContent = b ? 'Boon: ' + b.name + '. ' + b.text : 'Boon: none drawn.';
+      $('curse').textContent = c ? 'Curse: ' + c.name + '. ' + c.text
+                                 : 'Curse: none drawn (this god has no enforceable curse yet).';
     }
     $('turn').textContent = ended ? 'Reign ended' : 'Draw ' + (s.draws + 1) + ' of ' + E.RUN;
     if (ended) {

@@ -57,18 +57,45 @@ Measured with `sim_sweep.js`, 400 reigns per god, random policy:
 
 | scale | survive the year |
 |---|---|
-| 1x (as authored) | 98.2% |
-| 2x | 48.3% |
-| 3x | 12.8% |
-| 4x | 3.3% |
-| 5x | 0.4% |
+| 1x (as authored) | 98.5% |
+| 2x | 52.0% |
+| 3x | 14.5% |
+| 4x | 4.5% |
+| 5x | 0.8% |
 
-Measured across all thirteen gods, 400 reigns each. At 1x the game cannot kill
-anyone; at 5x it kills almost everyone by draw 3, which is the old defect returning
-and it calibrates the ruler. At 2x a policy that always picks the worst side wins
-7.3% (Apollo) to 39.0% (Zeus, Hera, Ares, Aphrodite) per god, so the choice starts to
-matter and the opening state starts to matter with it. Coin costs and `mul` ratios
-are not scaled.
+Measured across all thirteen gods, 400 reigns each, with the drawn boon and curse
+in force. At 1x the game cannot kill anyone; at 5x it kills almost everyone, which
+is the old draw-3 defect returning and it calibrates the ruler. At 2x a policy that
+always picks the worst side wins 15.0% (Apollo) to 22.5% (Zeus) per god, so the
+choice starts to matter. Coin costs and `mul` ratios are not scaled.
+
+## Boons and curses
+
+Every god has four of each (Xenia's design conversation, ChatGPT "Design Olympian
+Boons": *Design Olympian Boons*), and a reign draws exactly one boon and one curse,
+so the same god plays differently every time. The names and effect text are hers.
+
+A trait the engine can enforce carries `fx`, and there are five kinds:
+
+| fx | meaning |
+|---|---|
+| `add` | opening state, before the first card |
+| `gain` | multiplier on a gain of that meter (or coin) |
+| `loss` | multiplier on a loss |
+| `lossFlat` | points taken off a loss |
+| `tick` | every N draws, apply an add |
+
+A trait the engine cannot enforce yet carries `needs` instead, names what is missing
+(`tags`, `relations`, `chance`, `preview`, `reroll`, `timer`, `once`, `condition`,
+`trigger`), and **is never drawn**. `node test_engine.js` prints the live count per
+god; today that is **26 of 52 boons and 16 of 52 curses**. Artemis has no enforceable
+curse, and her card says "none drawn" rather than pretending.
+
+The parked majority is not a puzzle about the text: most of those traits say "from
+trade", "military-related", "marriage event", "festival" or "when another god blesses
+you". The first needs tags on the 30 normal cards; the second needs the divine
+relationship system. Both are next, and the tag list is a content decision, not one
+I make alone.
 
 ## Rules in one line
 

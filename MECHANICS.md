@@ -25,42 +25,42 @@ and the season turns every two draws with one season card per turn of the year.
   spring (draws 1-2), summer (3-4), autumn (5-6), winter (7-8).
 
 ## The god
-The boon and the curse land on the opening state, before the first card:
+A reign draws one god, then one boon and one curse from that god's pools. Four of
+each per god, from Xenia's design conversation; names and effect text are hers.
 
-Thirteen gods draw for the seat (Xenia, 2026-12-12): the Twelve Olympians plus
-Hades, who is one of the big three and already shipped. The first three rows are
-shipped and ruled; **the other ten are draft stubs, mine until Xenia overwrites them**,
-numbers included.
-
-| God | Boon (start) | Curse (start) |
+| God | Boon pool | Curse pool |
 |---|---|---|
-| Zeus | People +10% | Faith -10% |
-| Hera *(draft)* | People +10% | Faith -10% |
-| Poseidon | Food +10% | Coins -100 |
-| Demeter *(draft)* | Food +15% | Faith -10% |
-| Athena *(draft)* | Faith +10% | Coins -100 |
-| Apollo *(draft)* | Faith +15% | People -10% |
-| Artemis *(draft)* | Food +10% | People -10% |
-| Ares *(draft)* | People +15% | Food -10% |
-| Aphrodite *(draft)* | People +10% | Faith -10% |
-| Hephaestus *(draft)* | Coins +200 | People -10% |
-| Hermes *(draft)* | Coins +150 | Faith -10% |
-| Dionysus *(draft)* | Food +10% | People -10% |
-| Hades | Faith +10% | People -10% |
+| Zeus | King's Favor · Thunderous Wealth · Divine Authority · Stormbringer | Wrath of Olympus · Unstable Skies · Pride of the King · Divine Jealousy |
+| Hera | Blessing of Family · Sacred Union · Queen's Protection · Mother's Grace | Broken Vows · Jealous Queen · Barren Harvest of the Cradle · Family Feuds |
+| Poseidon | Bounty of the Sea · Merchant's Tide · Calm Waters · Earth's Guardian | Wrath of the Sea · Earthshaker · Drowned Trade · Unforgiving Tides |
+| Demeter | Golden Harvest · Fertile Earth · Mother's Blessing · Endless Spring | Winter's Grief · Withered Fields · Forgotten Harvest · Demeter's Mourning |
+| Athena | Wisdom of Athena · Strategic Mind · City's Guardian · Gift of Knowledge | Overthinking · Hubris · Unending War · Cold Logic |
+| Apollo | Oracle's Vision · Healing Light · Golden Music · Sun's Blessing | Plague of Apollo · Silence of the Muses · False Prophecy · Divine Disfavor |
+| Artemis | Hunter's Gift · Wild Abundance · Protector of the Young · Moonlit Hunt | Sacred Wrath · Empty Forests · Moonless Nights · Artemis' Anger |
+| Ares | Blood of Warriors · Conqueror's Spoils · Unbreakable Army · War Fever | Bloodlust · Endless Conflict · Hunger of War · Ares' Pride |
+| Aphrodite | Charm of Aphrodite · Love is in the Air · Golden Beauty · Heart's Desire | Unrequited Love · Jealous Hearts · Forbidden Desire · Vanity |
+| Hephaestus | Golden Forge · Master's Craft · Divine Engineering · Eternal Flame | Broken Anvil · Forge Accident · Smoldering Fields · The Lame Smith's Burden |
+| Hermes | Merchant's Blessing · Golden Tongue · Swift Messenger · Lucky Traveler | Sticky Fingers · Mischievous Messenger · Broken Roads · Trickster's Debt |
+| Dionysus | Festival of Plenty · Wine of the Gods · Divine Revelry · Joyful People | Madness of Dionysus · Endless Celebration · Drunken Treasury · Divine Frenzy |
+| Hades | Lord of Riches · Wealth Beneath the Earth · Keeper of Souls · The Miser's Protection | Debt to the Dead · Charon's Toll · Shadow of the Underworld · Stolen Souls |
 
-So Poseidon opens at 60% food and 400 coins. The table prints the same two lines on
-the god card, and the bars show the modified start before the first draw.
-`node test_engine.js` prints all thirteen openings; the table above is that output.
+**Only traits with `fx` are drawn.** A trait whose effect needs something the board
+does not have yet (card themes, god relationships, a timer, a chance roll, a reroll,
+a preview) is marked `needs` and stays out of the draw until that system exists. The
+live split is printed by `node test_engine.js`: 26 of 52 boons and 16 of 52 curses
+today. Artemis currently has no live curse and the board says so by name.
 
-**Ares open question.** In the two-seat build, an Ares yes strengthens you against
-curses that come after it, never before. This deck has one curse per reign, applied
-at the start, so there is nothing for a forward-only rule to act on. He reads as an
-ordinary opening state here until Xenia rules otherwise.
+Effect order, once: the card's base number, then `gain` multipliers on rewards, then
+`loss` multipliers and `lossFlat` on losses (rounded down, and a loss never becomes a
+gain), then periodic `tick`s after the card lands on their own draw count.
 
-The twelve gods also inherit the deck's weight, which is a separate dial from the
-card count: see `DECK_SCALE` in `deck.js` and the table in `README.md`. At 1x, a
-random priest finishes the year 98.5% of the time, so thirteen gods of opening states
-change who you start as but not whether you can lose.
+**"Every few rounds"** appears in several curses without a number. Where the engine
+enforces one, the interval is 3 draws, and that 3 is mine, not hers.
+
+**Resources.** This build keeps Faith/People/Food as 50-100 percentage bars and Money
+as a 500-coin purse. The design conversation asks for four 100-point resources,
+Money included as a bar. That is a different board, not a tweak, and it is not
+changed here without a ruling.
 
 ## Cards
 - **Normal cards are god-neutral.** The god only changes the opening state.

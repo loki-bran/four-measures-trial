@@ -14,7 +14,7 @@ for (const g of GODS) {
   let deadOnDraw0 = 0, stuckAll = 0;
   for (let s = 1; s <= N; s++) {
     const rnd = mulberry32(s * 7919);
-    let st = E.fresh(g);
+    let st = E.fresh(g, rnd);
     if (E.dead(st)) { deadOnDraw0++; continue; }
     const deck = E.buildDeck(DECK, rnd);
     let played = 0, i = 0;
@@ -36,7 +36,7 @@ for (const g of GODS) {
 
   console.log(
     g.padEnd(11),
-    'start', JSON.stringify(E.fresh(g).bars), 'coin', E.fresh(g).coin,
+    'seed1', JSON.stringify(E.fresh(g, mulberry32(1)).bars), 'coin', E.fresh(g, mulberry32(1)).coin,
     '| win', (100*wins/N).toFixed(1)+'%',
     '| walls P/F/Fa', walls.people, walls.food, walls.faith, '| 0/100', at[0]+'/'+at[100],
     '| no-legal-move cards', stuck,

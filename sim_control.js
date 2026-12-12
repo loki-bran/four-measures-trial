@@ -7,7 +7,7 @@ function score(opt){const fx=opt.fx||{};let s=0;for(const b of ['people','food',
 for(const g of Object.keys(E.GODS)){
   let w=0,stuck=0;
   for(let s=1;s<=N;s++){
-    const rnd=mulberry32(s*7919);let st=E.fresh(g);
+    const rnd=mulberry32(s*7919);let st=E.fresh(g,rnd);
     const deck=E.buildDeck(DECK.map(c=>{const o=JSON.parse(JSON.stringify(c));for(const sd of ['left','right'])if(o[sd].fx)for(const b in o[sd].fx)o[sd].fx[b]*=k;return o;}),rnd);
     let played=0,i=0;
     while(played<E.RUN&&!st.over&&i<deck.length){

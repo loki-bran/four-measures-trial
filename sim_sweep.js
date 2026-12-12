@@ -13,7 +13,7 @@ for (const k of [1,2,3,4,5]) {
     let w=0;
     for(let s=1;s<=N;s++){
       const rnd=mulberry32(s*7919);
-      let st=E.fresh(g);
+      let st=E.fresh(g,rnd);
       const deck=E.buildDeck(DECK,rnd);
       let played=0,i=0;
       while(played<E.RUN&&!st.over&&i<deck.length){
