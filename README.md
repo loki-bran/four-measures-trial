@@ -1,6 +1,6 @@
-# Four Measures
+# Four Measures (trial)
 
-A playable card game prototype. The board is three percentage meters — People, Food,
+A playable card game prototype. **Trial copy** of `loki-bran/four-measures` at `abd6c95`: the original stays as it is, and this copy is where the twelve Olympian gods get added. Three gods answer for now. The board is three percentage meters — People, Food,
 Faith — and a coin purse. Any meter at 0% or 100% ends the reign with its own ending
 line. Eight draws, four seasons, two draws each.
 
