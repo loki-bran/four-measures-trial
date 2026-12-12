@@ -139,9 +139,16 @@
 
   // The reign has no draw cap: when a pack of eight runs out the board deals
   // the next one, and only a bar at 0% or 100% ends the reign (Xenia, 12-12).
-  function nextCard(){
+  function packCard(){
     if (index >= deck.length) { deck = E.buildDeck(DECK); index = 0; }
     return deck[index];
+  }
+  // A reaction card is never part of a pack: it sits in front of the next draw
+  // and is not spliced in, so it can never be dealt twice (cced6e6 shipped with
+  // the old splice; this line is the fix).
+  function currentCard(){
+    const rx = E.reactionFor(state, REACTIONS);
+    return rx || packCard();
   }
 
   function wouldMove(opt){
@@ -233,7 +240,9 @@
   function deal(){
     let guard = 0;
     while (guard++ < 4) {
-      const card = nextCard();
+      const rx = E.reactionFor(state, REACTIONS);
+      if (rx) { paint(rx); return; }
+      const card = packCard();
       if (!card) return;
       if (!E.sidesFor(state, card).any) {
         $('log').textContent = 'The purse is empty: ' + card.text + ' passes unplayed.';
@@ -247,7 +256,8 @@
 
   function act(side){
     if (ended || busy) return;
-    const card = nextCard();
+    const reaction = E.reactionFor(state, REACTIONS);
+    const card = reaction || packCard();
     if (!card) return;
     const opt = card[side];
     busy = true;
@@ -256,8 +266,6 @@
     const res = E.play(state, card, side);
     if (res.error) { $('log').textContent = res.error; busy = false; return; }
     state = res.state;
-    const rx = E.reactionFor(state, REACTIONS);
-    if (rx && deck.indexOf(rx) < 0) deck.splice(index + 1, 0, rx);
     const fresh = state.notes.slice(notesBefore);
     $('log').textContent = (opt.t || side) + ' → People ' + Math.round(state.bars.people) +
       '%, Food ' + Math.round(state.bars.food) + '%, Faith ' + Math.round(state.bars.faith) +
@@ -265,7 +273,7 @@
     const el = $('card');
     el.className = 'card ' + side;
     el.style.transform = '';
-    index += 1;
+    if (!reaction) index += 1;
     setTimeout(function(){
       busy = false;
       if (state.over) {
@@ -289,14 +297,14 @@
 
   const card = $('card');
   card.addEventListener('pointerdown', function(e){
-    if (ended || busy || !nextCard()) return;
+    if (ended || busy || !currentCard()) return;
     dragging = { x: e.clientX, dx: 0 };
     card.classList.add('dragging');
     card.setPointerCapture(e.pointerId);
   });
   card.addEventListener('pointermove', function(e){
     if (!dragging) return;
-    const current = nextCard();
+    const current = currentCard();
     dragging.dx = e.clientX - dragging.x;
     card.style.transform = 'translateX(' + dragging.dx + 'px) rotate(' + (dragging.dx / 40) + 'deg)';
     if (dragging.dx <= -40) pulseSide(current && current.left || {});
@@ -319,8 +327,8 @@
 
   function bindPreview(side){
     const el = $(side);
-    el.addEventListener('pointerenter', function(){ const c = nextCard(); if (!ended && c) pulseSide(c[side]); });
-    el.addEventListener('pointerdown', function(){ const c = nextCard(); if (!ended && c) pulseSide(c[side]); });
+    el.addEventListener('pointerenter', function(){ const c = currentCard(); if (!ended && c) pulseSide(c[side]); });
+    el.addEventListener('pointerdown', function(){ const c = currentCard(); if (!ended && c) pulseSide(c[side]); });
     el.addEventListener('pointerleave', function(){ clearPulse(); });
     el.addEventListener('click', function(){ act(side); });
   }
