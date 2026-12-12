@@ -239,6 +239,7 @@
       bars: { people: START, food: START, faith: START },
       coin: COIN0,
       draws: 0,
+      fired: [],
       over: false,
       alive: true,
       notes: [],
@@ -272,6 +273,7 @@
       bars: { people: s.bars.people, food: s.bars.food, faith: s.bars.faith },
       coin: s.coin,
       draws: s.draws,
+      fired: s.fired.slice(),
       over: s.over,
       alive: s.alive,
       notes: s.notes.slice(),
@@ -371,6 +373,7 @@
       if (next.draws % t.every === 0) applyAdd(next, t.add, t.name + ' (draw ' + next.draws + ')');
     });
 
+    if (card.when) next.fired.push(card.id);
     next.over = dead(next);
     next.alive = !next.over;
     next.history.push({ card: card.id, side: side, text: card.text, choice: opt.t, deltas: d, notes: next.notes.slice() });
@@ -399,7 +402,7 @@
   // of the same season the priest is living in.
   function buildDeck(deck, random) {
     const rnd = random || Math.random;
-    const normals = deck.filter(function (c) { return !c.season; });
+    const normals = deck.filter(function (c) { return !c.season && !c.when; });
     for (let i = normals.length - 1; i > 0; i--) {
       const j = Math.floor(rnd() * (i + 1));
       const t = normals[i]; normals[i] = normals[j]; normals[j] = t;
@@ -414,6 +417,33 @@
     let n = 0;
     for (let i = 0; i < out.length; i++) if (!out[i]) out[i] = normals[n++];
     return out;
+  }
+
+
+  // A reaction card is not dealt: it is checked before the next draw and only
+  // comes if its gate is open (Xenia, 2026-12-12: "if the faith of the people
+  // are on 15% can a card appear ..."). `when: {bars: {faith: {lte: 15}}}`.
+  // Each reaction fires at most once a reign (state.fired).
+  function gateOpen(state, when) {
+    if (!when || !when.bars) return false;
+    return Object.keys(when.bars).every(function (b) {
+      const g = when.bars[b] || {}, v = state.bars[b];
+      if (typeof g.lte === 'number' && !(v <= g.lte)) return false;
+      if (typeof g.gte === 'number' && !(v >= g.gte)) return false;
+      return true;
+    });
+  }
+
+  function reactionFor(state, cards) {
+    if (!state || state.over) return null;
+    const list = cards || [];
+    for (let i = 0; i < list.length; i++) {
+      const c = list[i];
+      if (!c || !c.when) continue;
+      if (state.fired.indexOf(c.id) >= 0) continue;
+      if (gateOpen(state, c.when)) return c;
+    }
+    return null;
   }
 
   function seasonOf(state) {
@@ -439,6 +469,7 @@
     CARD_SCALE: CARD_SCALE, BIG_HIT: BIG_HIT,
     fresh: fresh, clone: clone, affordable: affordable, rawDeltas: rawDeltas, applyMul: applyMul,
     dead: dead, play: play, ending: ending, ENDINGS: ENDINGS,
-    SEASONS: SEASONS, SEASON_DRAWS: SEASON_DRAWS, seasonOf: seasonOf, buildDeck: buildDeck
+    SEASONS: SEASONS, SEASON_DRAWS: SEASON_DRAWS, seasonOf: seasonOf, buildDeck: buildDeck,
+    gateOpen: gateOpen, reactionFor: reactionFor
   };
 }));

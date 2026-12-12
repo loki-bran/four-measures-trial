@@ -652,7 +652,29 @@ var DECK = [
    },
    "coins": -100
   }
+ },
+{
+ "id": "r01",
+ "when": {
+  "bars": {
+   "faith": {
+    "lte": 15
+   }
+  }
+ },
+ "text": "The people are turning their backs on your god.",
+ "left": {
+  "t": "Pay 300 coins to win them back",
+  "fx": {
+   "faith": 50
+  },
+  "coins": -300
+ },
+ "right": {
+  "t": "Let them go",
+  "fx": {}
  }
+}
 ];
 // Xenia's dial (2026-12-12). The numbers written above are the authored pool
 // (deck.json), and they are what the cards print. This one constant multiplies

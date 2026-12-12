@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Temple of (trial) — The reign</title>
+<title>Temple of — The reign</title>
 <style>
   :root { --bg:#10131a; --panel:#171b25; --ink:#e9e2d0; --gold:#d4a843; --red:#e06c5b; --green:#63b77d; --violet:#9a82d6; }
   * { box-sizing:border-box; }
@@ -252,6 +252,8 @@
     const res = E.play(state, card, side);
     if (res.error) { $('log').textContent = res.error; busy = false; return; }
     state = res.state;
+    const rx = E.reactionFor(state, REACTIONS);
+    if (rx && deck.indexOf(rx) < 0) deck.splice(index + 1, 0, rx);
     $('log').textContent = (opt.t || side) + ' → People ' + Math.round(state.bars.people) + '%, Food ' + Math.round(state.bars.food) + '%, Faith ' + Math.round(state.bars.faith) + '%, ' + state.coin + ' coins.';
     const el = $('card');
     el.className = 'card ' + side;
@@ -271,6 +273,7 @@
   }
 
   const GOD_IDS = E.GOD_IDS;
+  const REACTIONS = DECK.filter(function (c) { return c.when; });
   function begin(godId){
     state = E.fresh(godId);
     deck = E.buildDeck(DECK);

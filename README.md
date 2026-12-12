@@ -1,6 +1,6 @@
-# Four Measures (trial)
+# Four Measures
 
-A playable card game prototype. **Trial copy** of `loki-bran/four-measures` at `abd6c95`: the original stays as it is, and this copy is where the full pantheon gets added. Thirteen gods answer: the Twelve Olympians plus Hades (Xenia, 2026-12-12: he is one of the big three, and he already shipped). The board is three percentage meters — People, Food,
+A playable card game. `loki-bran/four-measures` is the three-god trial (Zeus, Poseidon, Hades); this repo is the full game. Thirteen gods answer: the Twelve Olympians plus Hades (Xenia, 2026-12-12: he is one of the big three, and he already shipped). The board is three percentage meters — People, Food,
 Faith — and a coin purse. Any meter at 0% or 100% ends the reign with its own ending
 line. Eight draws, four seasons, two draws each.
 

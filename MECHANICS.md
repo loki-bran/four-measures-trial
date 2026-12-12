@@ -1,4 +1,4 @@
-# Priest of the Four — v3 rules (trial build)
+# Priest of the Four — v3 rules
 
 Xenia's rulings 2026-12-05, with one change on 12-06: card points are honest
 (1pt = 1 percentage point) and the deck was re-written smaller to match. v3 itself changes two things from v2: the god's
@@ -81,3 +81,18 @@ real ones over them without changing any rule.
 - The normal deck can still be solved by attention: every delta is visible.
 - The threat has to come from a meter already sitting near a wall when a season card
   lands on it, not from hidden normal-card math.
+## Reaction cards (2026-12-12)
+
+A card with a `when` gate is never dealt, so the eight draws are unchanged. Before
+each next draw the board asks whether a gate is open on the meters as they stand;
+if it is, that card comes next and the last planned card of the reign never shows.
+Each reaction fires once a reign and is remembered in `state.fired`.
+
+The first one, `r01`, opens when Faith is 15 or below:
+
+- text: "The people are turning their backs on your god."
+- swipe left, "Pay 300 coins to win them back": Faith +50, purse -300. Greyed out when the purse is under 300.
+- swipe right, "Let them go": nothing moves.
+
+`E.reactionFor(state, cards)` is a pure read of the state, and `E.gateOpen` takes
+`{bars: {faith: {lte: 15}}}` (or `gte`).

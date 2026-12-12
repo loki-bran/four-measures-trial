@@ -155,3 +155,25 @@ E.GOD_IDS.forEach(function (id) {
 console.log('  pools: ' + liveB + ' of ' + (allT / 2) + ' boons live, ' + liveC + ' of ' + (allT / 2) + ' curses live' +
             (empty.length ? ' | EMPTY: ' + empty.join(', ') : ''));
 assert(liveB > 0 && liveC > 0, 'the pools are not empty overall');
+
+// --- reaction cards: the gate, not the deal ----------------------------------
+// r01 is gated on faith <= 15, so it is never part of the eight dealt slots.
+const RC = DECK.filter(function (c) { return c.when; });
+assert(RC.length === 1 && RC[0].id === 'r01', 'one reaction card in the authored deck');
+const dealt = E.buildDeck(DECK);
+assert(dealt.length === E.RUN, 'still eight slots');
+assert(dealt.every(function (c) { return c && !c.when; }), 'no reaction card inside the deal');
+assert(E.reactionFor(neutral(), RC) === null, 'faith 50: gate shut');
+let low = neutral(); low.bars.faith = 15;
+assert(E.reactionFor(low, RC) === RC[0], 'faith 15: gate open at the printed line');
+low.bars.faith = 16;
+assert(E.reactionFor(low, RC) === null, 'faith 16: one point over, shut');
+low.bars.faith = 9;
+const rescued = E.play(low, RC[0], 'left');
+assert(rescued.state.bars.faith === 59 && rescued.state.coin === 200, 'pay 300: faith 9 -> 59, coins 200');
+assert(E.reactionFor(rescued.state, RC) === null, 'fires once a reign');
+let broke = neutral(); broke.bars.faith = 15; broke.coin = 250;
+assert(E.affordable(broke, RC[0].left) === false, '250 coins cannot pay 300');
+assert(E.affordable(broke, RC[0].right) === true, 'the decline is always open');
+console.log('REACTION CHECKS PASS');
+
